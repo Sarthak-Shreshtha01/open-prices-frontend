@@ -10,16 +10,20 @@
             }})</span
           >
           <span> - </span>
-          <router-link :to="getUserDetailUrl">{{
-            history.history_user_id
-          }}</router-link>
+          <router-link
+            v-if="history.history_user_id"
+            :to="getUserDetailUrl(history.history_user_id)"
+            >{{ history.history_user_id }}</router-link
+          >
           <span v-if="history.history_change_reason">
             <span> - </span>
             <span>{{ history.history_change_reason }}</span>
           </span>
-          <router-link :to="getUserDetailUrl">{{
-            history.history_user_id
-          }}</router-link>
+          <router-link
+            v-if="history.history_user_id"
+            :to="getUserDetailUrl(history.history_user_id)"
+            >{{ history.history_user_id }}</router-link
+          >
           <ul v-if="history.changes" class="ml-4">
             <li v-for="change in history.changes" :key="change.field">
               <span>{{ change.field }}: </span>
@@ -37,7 +41,9 @@
             }})</span
           >
           <span> - </span>
-          <router-link :to="getUserDetailUrl">{{ object.owner }}</router-link>
+          <router-link :to="getUserDetailUrl(object.owner)">{{
+            object.owner
+          }}</router-link>
           <span> ({{ object.source }})</span>
           <span v-if="object.owner_comment">
             <span> - </span>
@@ -80,9 +86,6 @@ export default {
         return this.$t("Common.History");
       }
     },
-    getUserDetailUrl() {
-      return `/users/${this.object.owner}`;
-    },
   },
   mounted() {
     this.getObjectHistory();
@@ -106,6 +109,9 @@ export default {
     },
     getRelativeDateTimeFormatted(dateTimeString) {
       return date_utils.prettyRelativeDateTime(dateTimeString, "short");
+    },
+    getUserDetailUrl(userId) {
+      return `/users/${userId}`;
     },
   },
 };

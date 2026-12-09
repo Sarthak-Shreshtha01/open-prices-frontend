@@ -338,3 +338,44 @@ describe("Country links", () => {
     cy.get('[data-name="country-card"]').should("contain", city);
   });
 });
+
+describe("Price history", () => {
+  it("links each history entry to its editor's profile", () => {
+    cy.fixture("prices.json").then((data) => {
+      const price = {
+        ...data.items[0],
+        owner: "owner-user",
+        updated: "2024-03-21T10:00:00+01:00",
+      };
+      cy.intercept("GET", `**/api/v1/prices/${price.id}/history?*`, {
+        body: [
+          {
+            history_id: 2,
+            history_type: "~",
+            history_date: "2024-03-21T10:00:00+01:00",
+            history_user_id: "editor-user",
+            changes: [],
+          },
+          {
+            history_id: 3,
+            history_type: "~",
+            history_date: "2024-03-22T10:00:00+01:00",
+            history_user_id: null,
+            changes: [],
+          },
+        ],
+      });
+      cy.intercept("GET", `**/api/v1/prices/${price.id}?*`, { body: price });
+      cy.visit(`/prices/${price.id}`);
+      cy.get('[data-name="history-card"]')
+        .contains("a", "editor-user")
+        .should("have.attr", "href", "/users/editor-user");
+      cy.get('[data-name="history-card"]')
+        .contains("a", "owner-user")
+        .should("have.attr", "href", "/users/owner-user");
+      cy.get('[data-name="history-card"] a[href="/users/null"]').should(
+        "not.exist",
+      );
+    });
+  });
+});
